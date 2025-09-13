@@ -9,7 +9,8 @@ class Author(Model):
 
     id = Column(Integer, primary_key=True)
     name = Column(String)
-    surname = Column(String)
+    surname = Column(String, nullable=True)
+    patronymic = Column(String, nullable=True)
     books = relationship("Book", back_populates='author', cascade="all, delete-orphan")
 
 class Book(Model):

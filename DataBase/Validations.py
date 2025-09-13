@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from typing import Optional
 
 
 class BookMain(BaseModel):
@@ -20,8 +21,9 @@ class BookDB(BookMain):
 
 class AuthorMain(BaseModel):
 
-    name: str = Field(min_length=3, max_length=20)
-    surname: str = Field(min_length=3, max_length=25) 
+    name: str = Field(min_length=1, max_length=25)
+    surname: Optional[str] = Field(None, max_length=25)
+    patronymic: Optional[str] = Field(None, max_length=40) 
 
 
 class AuthorDB(AuthorMain):

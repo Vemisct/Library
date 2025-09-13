@@ -31,24 +31,16 @@ def create_author_page(request: Request):
     return templates.TemplateResponse('Creator.html', {'request': request})
 
 @app.post("/author/create")
-def create_author_route(name: str = Form(...), surname: str = Form(...), db: Session = Depends(get_database_session)):
-    author_main = AuthorMain(name=name, surname=surname)
+def create_author_route(name: str = Form(...), surname: str = Form(...), patronymic: Optional[str] = Form(None), db: Session = Depends(get_database_session)):
+    author_main = AuthorMain(name=name, surname=surname, patronymic=patronymic)
     create_author(db, author_main)
     return RedirectResponse(url='/authors', status_code=303)
 
 @app.get("/authors")
-def authors_list_api(request: Request, limit: int = 100, db: Session = Depends(get_database_session)):
-    authors = read_all_authors(db, limit)
-    return templates.TemplateResponse('AuthorList.html', {'request': request, 'authors': authors})
-
-@app.get("/select-authors")
-def authors_list_page(request: Request, query: Optional[str] = None, db: Session = Depends(get_database_session)):
-    authors = read_all_authors(db, query=query)
+def authors_list_page(request: Request, query: Optional[str] = None, limit: int = 100, db: Session = Depends(get_database_session)):
+    authors = read_all_authors(db, limit, query=query)
     
-    return templates.TemplateResponse(
-        "AuthorList.html", 
-        {"request": request, "authors": authors}
-    )
+    return templates.TemplateResponse("AuthorList.html", {"request": request, "authors": authors, "query": query})
 
 @app.get("/authors/{author_id}", response_class=HTMLResponse)
 def author_detail_page(request: Request, author_id: int = Path(..., gt=0), db: Session = Depends(get_database_session)):
@@ -78,9 +70,9 @@ def books_by_author_page(request: Request, author_id: int = Path(gt=0), db: Sess
     return templates.TemplateResponse('BookList.html', {'request': request, 'books': books})
     
 @app.get("/books")
-def books_list_page(request: Request, db: Session = Depends(get_database_session), limit: int = 100):
-    books = read_all_books(db, limit)
-    return templates.TemplateResponse('BookList.html', {'request': request, 'books': books})
+def books_list_page(request: Request, query: Optional[str] = None, db: Session = Depends(get_database_session), limit: int = 100):
+    books = read_all_books_with_authors(session=db, limit=limit, query=query)
+    return templates.TemplateResponse('BookList.html', {'request': request, 'books': books, 'query': query})
 
 @app.post("/book/delete/{id}")
 def delete_book_route(id: int, db: Session = Depends(get_database_session)):

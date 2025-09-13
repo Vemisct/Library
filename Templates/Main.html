@@ -44,7 +44,7 @@
         {% for author in authors %}
             <li class="list-group-item d-flex justify-content-between align-items-center bg-dark text-white border-secondary">
                 <div>
-                    <h4>{{ author.name }} {{ author.surname }}</h4>
+                    <h4>{{ author.name }} {{ author.surname }} {{ author.patronymic }}</h4>
                     {% if author.books %}
                         <p class="mb-1">**Книги:**</p>
                         <ul class="list-unstyled">
